@@ -1,31 +1,26 @@
 # Wireless-share
 
-A native Android phone + Wear OS companion application for proximity detection, device coordination, battery monitoring and configurable automation.
+A native Android phone + Wear OS companion application for device coordination, watch battery monitoring and configurable Wireless PowerShare assistance.
 
 ## Scope
-- Android phone application
-- Wear OS watch application
-- Bluetooth Low Energy (BLE) proximity / connection awareness
-- Phone-to-watch and watch-to-phone communication using Wearable Data Layer
-- User-configurable automation rules and battery/charging status
+- Android phone application (Samsung Galaxy Note20 Ultra target device)
+- Wear OS watch application (Galaxy Watch5 target device)
+- Phone-to-watch communication using the Wear OS Data Layer
+- Watch battery and charging-state reporting while the watch app is open
+- Phone-side configurable PowerShare prompt setting
 
 No web dashboard, Flask server, or desktop application.
 
-## Important charging behaviour
-An app cannot make a watch begin wireless charging through Bluetooth. Charging requires a compatible physical charging puck/dock. Wireless-share can observe charging state and run software actions when charging starts or stops.
+## Wireless PowerShare limitation
+The Galaxy Note20 Ultra supports Samsung Wireless PowerShare and Samsung lists the Galaxy Watch5 as compatible. However, Wireless-share has no verified public API to switch the phone's PowerShare transmitter on directly. The **Force Wireless PowerShare ON** setting therefore prompts the user to enable it from Quick Settings; it does not claim to bypass Samsung's system controls.
 
-## Planned milestones
-1. Establish phone and watch app modules.
-2. Pairing, capability discovery and device connection status.
-3. Reliable phone/watch messaging and settings sync.
-4. Watch battery and charging-state monitoring.
-5. User-configurable proximity and charging automation.
-6. Permissions, background behaviour, tests and release builds.
+## Current implementation
+- Phone UI with a persistent Force Wireless PowerShare ON setting.
+- Prompt notification when the watch is connected and the setting is enabled.
+- Watch battery percentage, charging state and wireless-charging state sent to the phone while the watch app is in the foreground.
+- Phone displays the latest received watch battery state.
 
-## Requirements
-- Android Studio with a recent Android SDK
-- Android phone
-- Wear OS smartwatch
-- Google Play services / Wearable Data Layer for supported phone-watch messaging
+## Build
+Open the project in Android Studio with JDK 17 and Android SDK 35. The GitHub Actions workflow builds both debug APKs with Gradle.
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
