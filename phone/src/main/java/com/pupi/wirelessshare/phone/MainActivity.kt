@@ -34,7 +34,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestNotificationPermissionIfNeeded()
+        requestRuntimePermissionsIfNeeded()
         createNotificationChannel()
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -93,6 +93,12 @@ class MainActivity : Activity() {
     }
 
     private fun refreshConnection() {
+        if (Build.VERSION.SDK_INT >= 31 &&
+            checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
+        ) {
+            statusText.text = "Watch connection: Bluetooth permission is needed. Allow Nearby devices permission."
+            return
+        }
         Wearable.getNodeClient(this).connectedNodes
             .addOnSuccessListener { nodes ->
                 prefs.edit().putBoolean(KEY_WATCH_CONNECTED, nodes.isNotEmpty()).apply()
@@ -142,10 +148,15 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun requestNotificationPermissionIfNeeded() {
+    private fun requestRuntimePermissionsIfNeeded() {
+        val required = mutableListOf<String>()
+        if (Build.VERSION.SDK_INT >= 31 &&
+            checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
+        ) required.add(Manifest.permission.BLUETOOTH_CONNECT)
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_NOTIFICATIONS)
+        ) required.add(Manifest.permission.POST_NOTIFICATIONS)
+        if (required.isNotEmpty()) requestPermissions(required.toTypedArray(), REQUEST_RUNTIME_PERMISSIONS)
     }
 
     private fun matchWrap() = LinearLayout.LayoutParams(
@@ -160,6 +171,6 @@ class MainActivity : Activity() {
         const val KEY_WATCH_CHARGING = "watch_charging"
         const val CHANNEL_ID = "powershare_prompts"
         const val NOTIFICATION_ID = 1001
-        const val REQUEST_NOTIFICATIONS = 10
+        const val REQUEST_RUNTIME_PERMISSIONS = 10
     }
 }
