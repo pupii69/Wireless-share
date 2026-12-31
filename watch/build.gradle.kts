@@ -8,7 +8,8 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.pupi.wirelessshare.watch"
+        // Keep the same application ID on phone and watch for Wearable Data Layer access.
+        applicationId = "com.pupi.wirelessshare"
         minSdk = 30
         targetSdk = 35
         versionCode = 1
