@@ -4,8 +4,10 @@ import android.Manifest
 import android.app.Activity
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -24,6 +26,11 @@ class MainActivity : Activity() {
     private lateinit var watchText: TextView
     private lateinit var forceSwitch: Switch
     private val prefs by lazy { getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
+    private val statusReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            refreshStatus()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -69,8 +76,20 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        val filter = IntentFilter(PhoneWearListenerService.ACTION_WATCH_STATUS)
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(statusReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("DEPRECATION")
+            registerReceiver(statusReceiver, filter)
+        }
         refreshConnection()
         refreshStatus()
+    }
+
+    override fun onPause() {
+        unregisterReceiver(statusReceiver)
+        super.onPause()
     }
 
     private fun refreshConnection() {
@@ -90,8 +109,9 @@ class MainActivity : Activity() {
         statusText.text = if (connected) "Watch connection: connected" else "Watch connection: not currently connected"
         val battery = prefs.getInt(KEY_WATCH_BATTERY, -1)
         val charging = prefs.getBoolean(KEY_WATCH_CHARGING, false)
+        val wireless = prefs.getBoolean(PhoneWearListenerService.KEY_WATCH_WIRELESS, false)
         watchText.text = if (battery >= 0) {
-            "Galaxy Watch battery: $battery%\nCharging: ${if (charging) "Yes" else "No"}"
+            "Galaxy Watch battery: $battery%\nCharging: ${if (charging) "Yes" else "No"}\nWireless charging: ${if (wireless) "Yes" else "No"}"
         } else {
             "Galaxy Watch battery: waiting for the watch app to report its status"
         }
